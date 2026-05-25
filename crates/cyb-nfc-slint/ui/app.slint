@@ -1,0 +1,246 @@
+import { Button, LineEdit } from "std-widgets.slint";
+
+component StatusPill inherits Rectangle {
+    in property <string> label;
+    in property <brush> fill-color;
+    in property <brush> text-color: #f7f8f5;
+    border-radius: 6px;
+    background: fill-color;
+    min-width: 120px;
+    min-height: 32px;
+    Text {
+        text: root.label;
+        color: root.text-color;
+        font-size: 13px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+component FieldLabel inherits Text {
+    color: #59615d;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+component Panel inherits Rectangle {
+    background: #ffffff;
+    border-color: #d8ddd8;
+    border-width: 1px;
+    border-radius: 8px;
+}
+
+export component AppWindow inherits Window {
+    title: root.ui_app_title;
+    preferred-width: 980px;
+    preferred-height: 680px;
+    min-width: 760px;
+    min-height: 560px;
+    background: #f3f5f1;
+
+    in-out property <string> reader_status: "Sin probar";
+    in-out property <string> reader_detail: "Transport provisional: script Python + libusb";
+    in-out property <string> last_url: "";
+    in-out property <string> resolved_kind: "-";
+    in-out property <string> resolved_id: "-";
+    in-out property <string> write_url: "https://open.qobuz.com/album/syuo0ki3wrd2b";
+    in-out property <string> portal_url: "http://qbz.local:8080";
+    in-out property <string> log_text: "Listo.";
+    in-out property <bool> busy: false;
+    in-out property <bool> listening: true;
+    in-out property <string> ui_app_title: "CYB NFC Studio";
+    in-out property <string> ui_status_busy: "working";
+    in-out property <string> ui_status_listening: "listening";
+    in-out property <string> ui_status_paused: "paused";
+    in-out property <string> ui_section_reader: "READER";
+    in-out property <string> ui_section_last_read: "LAST READ";
+    in-out property <string> ui_section_write_url: "NDEF URL WRITE";
+    in-out property <string> ui_section_integration: "OPTIONAL INTEGRATION";
+    in-out property <string> ui_section_log: "LOG";
+    in-out property <string> ui_button_test: "Test";
+    in-out property <string> ui_button_read_tag: "Read tag";
+    in-out property <string> ui_button_pause: "Pause";
+    in-out property <string> ui_button_listen: "Listen";
+    in-out property <string> ui_button_send_qbz: "Send to QBZ";
+    in-out property <string> ui_button_copy_url: "Copy URL";
+    in-out property <string> ui_button_validate_url: "Validate URL";
+    in-out property <string> ui_button_write: "Write";
+
+    callback test_reader_requested();
+    callback scan_requested();
+    callback toggle_listening_requested();
+    callback copy_last_url_requested(string);
+    callback dry_run_requested(string);
+    callback write_requested(string);
+    callback open_qbz_requested(string);
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 14px;
+
+        HorizontalLayout {
+            spacing: 14px;
+            Text {
+                text: root.ui_app_title;
+                color: #16201c;
+                font-size: 28px;
+                font-weight: 700;
+                horizontal-stretch: 1;
+            }
+            StatusPill {
+                label: root.busy ? root.ui_status_busy : (root.listening ? root.ui_status_listening : root.ui_status_paused);
+                fill-color: root.busy ? #a35d00 : (root.listening ? #1d6b4f : #59615d);
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 14px;
+
+            Panel {
+                horizontal-stretch: 1;
+                min-height: 170px;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 10px;
+                    FieldLabel { text: root.ui_section_reader; }
+                    Text {
+                        text: root.reader_status;
+                        color: #16201c;
+                        font-size: 22px;
+                        font-weight: 700;
+                    }
+                    Text {
+                        text: root.reader_detail;
+                        color: #59615d;
+                        font-size: 13px;
+                        wrap: word-wrap;
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Button {
+                            text: root.ui_button_test;
+                            enabled: !root.busy;
+                            clicked => { root.test_reader_requested(); }
+                        }
+                        Button {
+                            text: root.ui_button_read_tag;
+                            enabled: !root.busy;
+                            clicked => { root.scan_requested(); }
+                        }
+                        Button {
+                            text: root.listening ? root.ui_button_pause : root.ui_button_listen;
+                            enabled: !root.busy;
+                            clicked => { root.toggle_listening_requested(); }
+                        }
+                    }
+                }
+            }
+
+            Panel {
+                horizontal-stretch: 2;
+                min-height: 170px;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 10px;
+                    FieldLabel { text: root.ui_section_last_read; }
+                    Text {
+                        text: root.last_url == "" ? "-" : root.last_url;
+                        color: #16201c;
+                        font-size: 16px;
+                        wrap: word-wrap;
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        StatusPill {
+                            label: root.resolved_kind;
+                            fill-color: #253f5f;
+                        }
+                        Text {
+                            text: root.resolved_id;
+                            color: #59615d;
+                            font-size: 14px;
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                        }
+                    }
+                    Button {
+                        text: root.ui_button_send_qbz;
+                        enabled: root.last_url != "" && !root.busy;
+                        clicked => { root.open_qbz_requested(root.last_url); }
+                    }
+                    Button {
+                        text: root.ui_button_copy_url;
+                        enabled: root.last_url != "";
+                        clicked => { root.copy_last_url_requested(root.last_url); }
+                    }
+                }
+            }
+        }
+
+        Panel {
+            min-height: 175px;
+            VerticalLayout {
+                padding: 16px;
+                spacing: 10px;
+                FieldLabel { text: root.ui_section_write_url; }
+                LineEdit {
+                    text <=> root.write_url;
+                    placeholder-text: "https://open.qobuz.com/album/...";
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Button {
+                        text: root.ui_button_validate_url;
+                        enabled: !root.busy;
+                        clicked => { root.dry_run_requested(root.write_url); }
+                    }
+                    Button {
+                        text: root.ui_button_write;
+                        enabled: !root.busy;
+                        clicked => { root.write_requested(root.write_url); }
+                    }
+                }
+            }
+        }
+
+        Panel {
+            min-height: 90px;
+            VerticalLayout {
+                padding: 16px;
+                spacing: 8px;
+                FieldLabel { text: root.ui_section_integration; }
+                LineEdit {
+                    text <=> root.portal_url;
+                    placeholder-text: "http://qbz.local:PORT";
+                }
+            }
+        }
+
+        Panel {
+            vertical-stretch: 1;
+            min-height: 145px;
+            VerticalLayout {
+                padding: 16px;
+                spacing: 8px;
+                FieldLabel { text: root.ui_section_log; }
+                Rectangle {
+                    background: #111816;
+                    border-radius: 6px;
+                    clip: true;
+                    vertical-stretch: 1;
+                    Text {
+                        text: root.log_text;
+                        color: #d8e4dc;
+                        font-size: 12px;
+                        font-family: "monospace";
+                        wrap: word-wrap;
+                        x: 12px;
+                        y: 10px;
+                        width: parent.width - 24px;
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,29 @@
+# Rust
+/target/
+**/*.rs.bk
+*.pdb
+
+# Python (probe reference / tooling)
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Internal docs: handoffs, ADRs, agent notes. Never tracked.
+/agents/
+
+# Superpowers specs/plans. Never tracked.
+docs/superpowers/
+
+# Editors / IDEs
+/.idea/
+/.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS junk
+.DS_Store
+Thumbs.db

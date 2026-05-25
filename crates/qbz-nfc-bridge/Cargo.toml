@@ -1,0 +1,11 @@
+[package]
+name = "qbz-nfc-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cyb-nfc-core = { path = "../cyb-nfc-core" }
+serde.workspace = true
+thiserror.workspace = true
+
